@@ -83,7 +83,7 @@ def detail(page):
  {contact(page)}<section class="related-section container"><div><p class="eyebrow">{'MORE FROM SUMAIR' if product else 'ONE TEAM. MORE POSSIBILITIES.'}</p><h2>{'Explore our other app.' if product else 'What else can we help with?'}</h2></div><div class="related-links">{related}</div></section>'''
 def document(body,title,description,prefix='',classes='home-page',path='index.html'):
  return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102e25"><meta name="description" content="{escape(description,quote=True)}"><title>{escape(title)}</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/styles.css"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><meta name="description" content="{escape(description,quote=True)}"><title>{escape(title)}</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/styles.css"></head>
 <body class="{classes}" data-page-path="{path}">{(ROOT/'templates/icons.html').read_text()}<a class="skip-link" href="#main">Skip to content</a>{header(prefix)}<main id="main">{expand(body)}</main>{footer(prefix)}<script src="{prefix}assets/script.js"></script></body></html>'''
 def build():
  home=(ROOT/'templates/home.html').read_text()

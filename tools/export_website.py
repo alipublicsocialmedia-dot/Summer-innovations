@@ -44,8 +44,8 @@ document.addEventListener('click', event => {
     data = {'pages': pages, 'css': css, 'script': script + '\n' + bridge}
     license_text = {p.name: p.read_text() for p in (ROOT / 'assets/fonts').glob('*LICENSE.txt')}
     shell = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102e25"><title>Sumair Innovations</title>
-<style>html,body{margin:0;height:100%;background:#102e25}iframe{display:block;width:100%;height:100%;border:0}noscript{color:#dbf99a;font:18px sans-serif;padding:2rem;display:block}</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Sumair Innovations</title>
+<style>html,body{margin:0;height:100%;background:#4b1e4b}iframe{display:block;width:100%;height:100%;border:0}noscript{color:#d4af7f;font:18px sans-serif;padding:2rem;display:block}</style></head><body>
 <noscript>Enable JavaScript to view this portable website, or open index.html from the source ZIP.</noscript>
 <iframe id="website" title="Sumair Innovations complete website"></iframe>
 <script id="website-data" type="application/json">__DATA__</script>

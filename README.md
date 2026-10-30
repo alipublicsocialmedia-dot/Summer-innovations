@@ -1,6 +1,6 @@
 # Sumair Innovations
 
-A responsive seven-page website for Sumair Innovations, Kopargaon. The design uses forest green, lime, ivory, bundled typefaces, an illustrated globe and product previews.
+A responsive seven-page website for Sumair Innovations, Kopargaon. The design uses deep plum (#4B1E4B), champagne gold (#D4AF7F), warm white (#FAF9F6), bundled typefaces, an illustrated globe and product previews.
 
 ## Pages
 
@@ -57,3 +57,7 @@ For another development machine, install Playwright in an external test workspac
 Manrope and DM Sans variable Latin fonts are bundled from `@fontsource-variable/manrope@5.3.0` and `@fontsource-variable/dm-sans@5.3.0`; their SIL Open Font Licenses are in `assets/fonts/`. SVG artwork and interface previews are local, so rendering does not depend on external font/image services.
 
 Serve the repository root on any static host. Keep the `assets/`, `services/` and `products/` directories beside `index.html`. A GitHub commit/push saves the source; it does not itself enable GitHub Pages or deploy a public site.
+
+## Original design backup
+
+`backups/Sumair-green-backup.zip` preserves the complete original green website before the plum/gold recolour. Extract it into a separate folder to restore or compare the old design.
