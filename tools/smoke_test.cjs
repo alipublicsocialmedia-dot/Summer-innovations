@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const pages = ['index.html', ...['services', 'products'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.html')).map(f => `${dir}/${f}`))];
+const pages = ['index.html', 'products.html', ...fs.readdirSync(path.join(root, 'services')).filter(f => f.endsWith('.html')).map(f => `services/${f}`)];
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox']});
@@ -25,16 +25,14 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow: ${file} at ${width}`);
         layouts++;
       }
-      if (file.startsWith('products/')) {
-        const tabs = page.getByRole('tab');
-        await tabs.first().focus();
-        await page.keyboard.press('End');
-        assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
-        assert.equal(await page.getByRole('tabpanel').count(), 1);
-        await page.keyboard.press('Home');
-        assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
-      }
-      if (file !== 'index.html') assert.notEqual(await page.locator('#service').inputValue(), '');
+      assert.equal(await page.locator('a[href*="products/"], #products, #product-submenu').count(), 0);
+      assert.equal(await page.locator('#navigation > .nav-group + a[href$="products.html"]').count(), 1);
+      if (file === 'products.html') assert.match(await page.locator('h1').innerText(), /coming soon/i);
+      if (file.startsWith('services/')) assert.notEqual(await page.locator('#service').inputValue(), '');
+    }
+    for (const oldPage of ['maktab-manager', 'tuition-manager']) {
+      await page.goto(base+'products/'+oldPage+'.html');
+      await page.waitForURL('**/index.html');
     }
     await page.goto(base);
     await page.setViewportSize({width:390,height:844});
@@ -52,12 +50,12 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
     await page.locator('.form-submit').click();
     const url = new URL(await page.evaluate(() => window.testOpenedUrl));
     assert.equal(url.hostname, 'wa.me');
-    assert.equal(url.pathname, '/917048544134');
+    assert.equal(url.pathname, '/918460193580');
     assert.match(url.searchParams.get('text'), /समीर & Team/);
     assert.match(url.searchParams.get('text'), /GST और website/);
     assert.equal(await page.locator('#form-status a').getAttribute('href'), url.href);
     assert.deepEqual(errors, []);
-    console.log(`PASS: ${pages.length} pages, ${layouts} responsive layouts, anchors, mobile navigation, keyboard tabs, form validation and WhatsApp message preparation. No message sent.`);
+    console.log(`PASS: ${pages.length} pages, ${layouts} responsive layouts, anchors, mobile navigation, product redirects, form validation and WhatsApp message preparation. No message sent.`);
     if (process.env.SCREENSHOT_DIR) {
       fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});
       await page.goto(base);
@@ -66,9 +64,6 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
       await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'homepage-full.png'),fullPage:true});
       await page.setViewportSize({width:390,height:844});
       await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'mobile.png'),fullPage:true});
-      await page.goto(base+'products/tuition-manager.html');
-      await page.setViewportSize({width:1440,height:1000});
-      await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'product.png'),fullPage:true});
     }
   } finally {await browser.close();}
 })().catch(error => {console.error(error);process.exitCode=1;});

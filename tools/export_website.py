@@ -1,4 +1,4 @@
-"""Export a self-contained seven-page HTML and a clean source ZIP."""
+"""Export a self-contained website HTML and a clean source ZIP."""
 from pathlib import Path
 import base64
 import json
@@ -20,13 +20,15 @@ def export(output):
         data = base64.b64encode(font.read_bytes()).decode()
         css = css.replace('fonts/' + font.name, 'data:font/woff2;base64,' + data)
     script = (ROOT / 'assets/script.js').read_text()
-    files = [ROOT / 'index.html', *sorted((ROOT / 'services').glob('*.html')), *sorted((ROOT / 'products').glob('*.html'))]
+    files = [ROOT / 'index.html', ROOT / 'products.html', *sorted((ROOT / 'services').glob('*.html'))]
     pages = {}
-    favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/favicon.svg').read_bytes()).decode()
+    favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/creative-s-tab.svg').read_bytes()).decode()
+    logo = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/sumair-creative-themed.svg').read_bytes()).decode()
     for file in files:
         html = re.sub(r'<link rel="stylesheet"[^>]+>', '', file.read_text())
         html = re.sub(r'<script src="[^"]+assets/script.js"></script>', '', html)
         html = re.sub(r'<link rel="icon"[^>]+>', '<link rel="icon" href="' + favicon + '">', html)
+        html = re.sub(r'src="(?:\.\./)?assets/sumair-creative-themed\.svg"', 'src="' + logo + '"', html)
         pages[file.relative_to(ROOT).as_posix()] = html
     bridge = '''
 document.addEventListener('click', event => {
@@ -44,7 +46,7 @@ document.addEventListener('click', event => {
     data = {'pages': pages, 'css': css, 'script': script + '\n' + bridge}
     license_text = {p.name: p.read_text() for p in (ROOT / 'assets/fonts').glob('*LICENSE.txt')}
     shell = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Sumair Innovations</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Sumair Innovations</title><link rel="icon" type="image/svg+xml" href="__FAVICON__">
 <style>html,body{margin:0;height:100%;background:#4b1e4b}iframe{display:block;width:100%;height:100%;border:0}noscript{color:#d4af7f;font:18px sans-serif;padding:2rem;display:block}</style></head><body>
 <noscript>Enable JavaScript to view this portable website, or open index.html from the source ZIP.</noscript>
 <iframe id="website" title="Sumair Innovations complete website"></iframe>
@@ -84,9 +86,9 @@ window.addEventListener('hashchange', render);
 render();
 </script></body></html>'''
     standalone = output / 'Sumair-Innovations.html'
-    standalone.write_text(shell.replace('__DATA__', safe_json(data)).replace('__LICENSES__', safe_json(license_text)))
+    standalone.write_text(shell.replace('__FAVICON__', favicon).replace('__DATA__', safe_json(data)).replace('__LICENSES__', safe_json(license_text)))
     archive = output / 'Sumair-Innovations-Website.zip'
-    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html']
+    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html']
     for directory in ['assets', 'services', 'products', 'templates', 'tools']:
         source_files.extend(p for p in (ROOT / directory).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:

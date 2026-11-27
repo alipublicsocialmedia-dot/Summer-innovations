@@ -1,16 +1,15 @@
 # Sumair Innovations
 
-A responsive seven-page website for Sumair Innovations, Kopargaon. The design uses deep plum (#4B1E4B), champagne gold (#D4AF7F), warm white (#FAF9F6), bundled typefaces, an illustrated globe and product previews.
+A responsive five-page website for Sumair Innovations, Kopargaon. The design uses deep plum (#4B1E4B), champagne gold (#D4AF7F), warm white (#FAF9F6), bundled typefaces, an illustrated globe.
 
 ## Pages
 
-- `index.html` — services, products, about, process, FAQ and contact
+- `index.html` — services, about, process, FAQ and contact
 - `services/tax-accounting.html`
 - `services/web-app-development.html`
 - `services/social-media-management.html`
 - `services/digital-marketing.html`
-- `products/maktab-manager.html`
-- `products/tuition-manager.html`
+The old Maktab Manager and Tuition Manager URLs redirect to the homepage.
 
 ## Run and edit
 
@@ -26,11 +25,11 @@ Run from the repository root. Edit shared content in `tools/content.py`, markup 
 python3 tools/build_site.py
 ```
 
-The contact form validates input and prepares an encoded WhatsApp message for **+91 70485 44134**. The visitor reviews and sends it in WhatsApp. This website does not store submissions or send email. Product screens contain labelled sample data; no app-store listing or real customer statistics are implied.
+The contact form validates input and prepares an encoded WhatsApp message for **8460193580**. The visitor reviews and sends it in WhatsApp. This website does not store submissions or send email.
 
 ## Downloadable copy
 
-`downloads/Sumair-Innovations.html` is a standalone copy containing all seven pages, fonts and graphics. Open it in a modern browser with JavaScript enabled. Its navigation uses an embedded frame and hash routes. The source website also has ordinary, directly addressable HTML pages.
+`downloads/Sumair-Innovations.html` is a standalone copy containing all five pages, fonts and graphics. Open it in a modern browser with JavaScript enabled. Its navigation uses an embedded frame and hash routes. The source website also has ordinary, directly addressable HTML pages.
 
 Regenerate the standalone copy and source ZIP with:
 
@@ -48,7 +47,7 @@ The smoke test uses Node.js, Playwright and Chromium (test tooling only). In the
 node tools/smoke_test.cjs
 ```
 
-Override `CHROMIUM_PATH` or `TEST_BASE_URL` if necessary. Tests cover all seven pages at 12 widths from 320 to 1920 pixels, same-page anchor targets, mobile navigation, keyboard-controlled product tabs, contact validation and WhatsApp message encoding. `window.open` is intercepted; tests never send a message. This is browser viewport testing, not certification on every physical device.
+Override `CHROMIUM_PATH` or `TEST_BASE_URL` if necessary. Tests cover all five pages at 12 widths from 320 to 1920 pixels, same-page anchor targets, mobile navigation, redirects for the old product links, contact validation and WhatsApp message encoding. `window.open` is intercepted; tests never send a message. This is browser viewport testing, not certification on every physical device.
 
 For another development machine, install Playwright in an external test workspace and make it available to Node, or install it locally without committing `node_modules`. Use an installed Chromium via `CHROMIUM_PATH`.
 

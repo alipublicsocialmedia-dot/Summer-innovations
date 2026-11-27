@@ -7,7 +7,9 @@ const groups = [...document.querySelectorAll('.nav-group')];
 const desktopNavigation = window.matchMedia('(min-width: 901px)');
 function setGroup(group, open) {
   group.classList.toggle('open', open);
-  group.querySelector('.submenu-toggle').setAttribute('aria-expanded', String(open));
+  const toggle = group.querySelector('.submenu-toggle');
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Hide services' : 'Show services');
 }
 function closeGroups() { groups.forEach(group => setGroup(group, false)); }
 function closeMenu() {
@@ -24,14 +26,17 @@ menuButton.addEventListener('click', () => {
   if (!opening) closeGroups();
 });
 groups.forEach(group => {
-  group.querySelector('button').addEventListener('click', () => {
-    const open = !group.classList.contains('open');
+  let openedByHover = false;
+  group.querySelector('button').addEventListener('click', event => {
+    const open = !group.classList.contains('open') || (event.detail > 0 && openedByHover);
+    openedByHover = false;
     closeGroups();
     setGroup(group, open);
   });
   group.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && desktopNavigation.matches) {
+    if (event.pointerType === 'mouse' && desktopNavigation.matches && !group.classList.contains('open')) {
       closeGroups(); setGroup(group, true);
+      openedByHover = true;
     }
   });
   group.addEventListener('pointerleave', event => {
@@ -67,14 +72,28 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   document.documentElement.classList.add('motion-ready');
   document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
 }
-const currentPath = (document.body.dataset.pagePath || location.pathname).split('/').pop() || 'index.html';
-navigation.querySelectorAll('a').forEach(link => {
-  const href = link.getAttribute('href') || '';
-  const linkPage = href.split('#')[0].split('?')[0].split('/').pop();
-  if (linkPage === currentPath && !href.includes('#')) {
-    link.setAttribute('aria-current', 'page'); link.classList.add('active');
+// Section links on the homepage follow the section beneath the sticky header.
+if (document.body.dataset.pagePath === 'index.html') {
+  const homeLink = navigation.querySelector(':scope > a');
+  const sectionLinks = Array.from(navigation.querySelectorAll('a[href^="index.html#"]'),
+    link => ({link, section: document.getElementById(link.hash.slice(1))})).filter(item => item.section);
+  let currentLink = homeLink;
+  function updateSectionLink() {
+    const line = header.offsetHeight + 24;
+    const match = sectionLinks.find(({section}) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= line && bounds.bottom > line;
+    });
+    const next = match ? match.link : homeLink;
+    if (next === currentLink) return;
+    currentLink.removeAttribute('aria-current');
+    next.setAttribute('aria-current', match ? 'location' : 'page');
+    currentLink = next;
   }
-});
+  window.addEventListener('scroll', updateSectionLink, {passive: true});
+  window.addEventListener('resize', updateSectionLink);
+  updateSectionLink();
+}
 
 // Feature tabs support pointer, keyboard, Home and End navigation.
 document.querySelectorAll('[role="tablist"]').forEach(tablist => {
@@ -102,35 +121,37 @@ document.querySelectorAll('[role="tablist"]').forEach(tablist => {
 });
 
 const form = document.querySelector('#inquiry-form');
-const phoneInput = document.querySelector('#phone');
-const nameInput = document.querySelector('#name');
-const serviceInput = document.querySelector('#service');
-const requestedService = new URLSearchParams(location.search).get('service');
-if (requestedService && [...serviceInput.options].some(option => option.value === requestedService)) serviceInput.value = requestedService;
-function validatePhone() {
-  const digits = phoneInput.value.replace(/\D/g, '');
-  phoneInput.setCustomValidity(digits.length >= 7 && digits.length <= 15 ? '' : 'Please enter a phone number with 7–15 digits.');
+if (form) {
+  const phoneInput = document.querySelector('#phone');
+  const nameInput = document.querySelector('#name');
+  const serviceInput = document.querySelector('#service');
+  const requestedService = new URLSearchParams(location.search).get('service');
+  if (requestedService && [...serviceInput.options].some(option => option.value === requestedService)) serviceInput.value = requestedService;
+  function validatePhone() {
+    const digits = phoneInput.value.replace(/\D/g, '');
+    phoneInput.setCustomValidity(digits.length >= 7 && digits.length <= 15 ? '' : 'Please enter a phone number with 7–15 digits.');
+  }
+  function validateName() {
+    nameInput.setCustomValidity(nameInput.value.trim() ? '' : 'Please enter your name.');
+  }
+  phoneInput.addEventListener('input', validatePhone);
+  nameInput.addEventListener('input', validateName);
+  form.addEventListener('reset', () => {
+    phoneInput.setCustomValidity(''); nameInput.setCustomValidity('');
+    document.querySelector('#form-status').hidden = true;
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault(); validateName(); validatePhone();
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const inquiry = `Hello Sumair Innovations!\n\nName: ${String(data.get('name')).trim()}\nPhone: ${String(data.get('phone')).trim()}\nInterested in: ${data.get('service')}\n\n${String(data.get('message')).trim() || 'I would like to discuss my requirements.'}`;
+    const url = `https://wa.me/918460193580?text=${encodeURIComponent(inquiry)}`;
+    const status = document.querySelector('#form-status');
+    status.replaceChildren(document.createTextNode('Your inquiry is ready. If WhatsApp didn’t open, '));
+    const fallback = document.createElement('a');
+    fallback.href = url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; fallback.textContent = 'open your message here';
+    status.append(fallback, document.createTextNode('. You’ll review and send it from WhatsApp.'));
+    status.hidden = false;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
 }
-function validateName() {
-  nameInput.setCustomValidity(nameInput.value.trim() ? '' : 'Please enter your name.');
-}
-phoneInput.addEventListener('input', validatePhone);
-nameInput.addEventListener('input', validateName);
-form.addEventListener('reset', () => {
-  phoneInput.setCustomValidity(''); nameInput.setCustomValidity('');
-  document.querySelector('#form-status').hidden = true;
-});
-form.addEventListener('submit', event => {
-  event.preventDefault(); validateName(); validatePhone();
-  if (!form.reportValidity()) return;
-  const data = new FormData(form);
-  const inquiry = `Hello Sumair Innovations!\n\nName: ${String(data.get('name')).trim()}\nPhone: ${String(data.get('phone')).trim()}\nInterested in: ${data.get('service')}\n\n${String(data.get('message')).trim() || 'I would like to discuss my requirements.'}`;
-  const url = `https://wa.me/917048544134?text=${encodeURIComponent(inquiry)}`;
-  const status = document.querySelector('#form-status');
-  status.replaceChildren(document.createTextNode('Your inquiry is ready. If WhatsApp didn’t open, '));
-  const fallback = document.createElement('a');
-  fallback.href = url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; fallback.textContent = 'open your message here';
-  status.append(fallback, document.createTextNode('. You’ll review and send it from WhatsApp.'));
-  status.hidden = false;
-  window.open(url, '_blank', 'noopener,noreferrer');
-});
