@@ -175,3 +175,11 @@
 }
 
 .detail-page .art-floating { position: relative; bottom: auto; left: auto; width: fit-content; margin: 18px auto 0; }
+
+.book-library{padding-block:clamp(40px,6vw,84px)}
+.book-library h1{font-size:clamp(2.25rem,5vw,4rem);line-height:1.1;margin:.25em 0}
+.book-editions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(20px,3vw,40px);margin-top:36px}
+.book-edition{background:#fffaf3;border:1px solid #e0cdb4;border-radius:16px;padding:clamp(18px,2.2vw,32px)}
+.book-cover{display:block;width:min(100%,240px);height:auto;margin:0 auto 24px;box-shadow:0 6px 16px #44253325}
+.book-edition h2{width:fit-content;font-size:1.65rem;line-height:1.5;margin:0}
+.book-edition .page-actions{margin-top:18px}

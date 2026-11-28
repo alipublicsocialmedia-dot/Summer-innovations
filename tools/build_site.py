@@ -16,14 +16,14 @@ def header(prefix='',path='index.html'):
   if service['kind']!='service': continue
   summary=escape(' · '.join(service['tags'][:2]))
   items.append(f'''<a href="{prefix}{service['path']}"{current(service['path'])}><span class="nav-service-icon">{icon(service['icon'])}</span><span class="nav-service-copy"><strong>{escape(service.get('cardname',service['name']))}</strong><small>{summary}</small></span></a>''')
- contact_href='index.html#contact' if path=='products.html' else '#contact'
+ contact_href='index.html#contact' if path in ('products.html','books.html') else '#contact'
  return f'''<header class="header" id="top"><nav class="nav container" aria-label="Main navigation">{brand(prefix)}
  <button type="button" class="menu-toggle" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
  <div class="nav-links" id="navigation">
  <a href="{prefix}index.html"{current('index.html')}>Home</a>
  <div class="nav-group"><a href="{prefix}index.html#services">Services</a><button type="button" class="submenu-toggle" aria-label="Show services" aria-expanded="false" aria-controls="service-submenu"><span aria-hidden="true"></span></button>
  <div class="nav-submenu" id="service-submenu">{''.join(items)}</div></div>
- <a href="{prefix}products.html"{current('products.html')}>Products</a><a href="{prefix}index.html#about">About us</a><a href="{prefix}index.html#contact">Contact</a></div>
+ <a href="{prefix}products.html"{current('products.html')}>Products</a><a href="{prefix}books.html"{current('books.html')}>Books</a><a href="{prefix}index.html#about">About us</a><a href="{prefix}index.html#contact">Contact</a></div>
  <a class="button button-lime nav-contact" href="{contact_href}">Let’s talk <span>{icon('up')}</span></a></nav></header>'''
 def footer(prefix=''):
  cols=[]
@@ -109,6 +109,8 @@ def build():
  (ROOT/'index.html').write_text(document(home,'Sumair Innovations — A little local. A lot of possibility.','One local team for tax & accounting, web development, social media and digital marketing. Sumair Innovations, Kopargaon.'))
  products=(ROOT/'templates/products.html').read_text(encoding='utf-8-sig')
  (ROOT/'products.html').write_text(document(products,'Products: Coming Soon | Sumair Innovations','A first look at the practical tools Sumair Innovations is exploring for everyday business tasks.',classes='products-page',path='products.html'))
+ books=(ROOT/'templates/books.html').read_text(encoding='utf-8')
+ (ROOT/'books.html').write_text(document(books,'Books | Sumair Innovations','Read The Making of a Teacher, a guide to eleven teaching skills, in English, Hindi or Urdu.',classes='books-page',path='books.html'),encoding='utf-8')
  for p in PAGES:
   path=ROOT/p['path'];path.parent.mkdir(exist_ok=True)
   if p['kind']=='product':

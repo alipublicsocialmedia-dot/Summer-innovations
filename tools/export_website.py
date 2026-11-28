@@ -20,7 +20,7 @@ def export(output):
         data = base64.b64encode(font.read_bytes()).decode()
         css = css.replace('fonts/' + font.name, 'data:font/woff2;base64,' + data)
     script = (ROOT / 'assets/script.js').read_text()
-    files = [ROOT / 'index.html', ROOT / 'products.html', *sorted((ROOT / 'services').glob('*.html'))]
+    files = [ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *sorted((ROOT / 'services').glob('*.html'))]
     pages = {}
     favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/creative-s-tab.svg').read_bytes()).decode()
     logo = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/sumair-creative-themed.svg').read_bytes()).decode()
@@ -29,6 +29,9 @@ def export(output):
         html = re.sub(r'<script src="[^"]+assets/script.js"></script>', '', html)
         html = re.sub(r'<link rel="icon"[^>]+>', '<link rel="icon" href="' + favicon + '">', html)
         html = re.sub(r'src="(?:\.\./)?assets/sumair-creative-themed\.svg"', 'src="' + logo + '"', html)
+        if file.name == 'books.html':
+            for cover in (ROOT / 'assets/books').glob('*.webp'):
+                html = html.replace(cover.relative_to(ROOT).as_posix(), 'data:image/webp;base64,' + base64.b64encode(cover.read_bytes()).decode())
         pages[file.relative_to(ROOT).as_posix()] = html
     bridge = '''
 document.addEventListener('click', event => {
@@ -44,6 +47,8 @@ document.addEventListener('click', event => {
 });
 '''.replace('PAGE_NAMES', safe_json(list(pages)))
     data = {'pages': pages, 'css': css, 'script': script + '\n' + bridge}
+    data['books'] = {pdf.relative_to(ROOT).as_posix(): base64.b64encode(pdf.read_bytes()).decode()
+                     for pdf in sorted((ROOT / 'assets/books').glob('*.pdf'))}
     license_text = {p.name: p.read_text() for p in (ROOT / 'assets/fonts').glob('*LICENSE.txt')}
     shell = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Sumair Innovations</title><link rel="icon" type="image/svg+xml" href="__FAVICON__">
@@ -57,6 +62,19 @@ document.addEventListener('click', event => {
 const bundle = JSON.parse(document.getElementById('website-data').textContent);
 const frame = document.getElementById('website');
 let activePage = '', requestedSection = '';
+let booksHtml;
+function pageHtml(page) {
+  if (page !== 'books.html') return bundle.pages[page];
+  if (!booksHtml) {
+    booksHtml = bundle.pages[page];
+    for (const [path, encoded] of Object.entries(bundle.books)) {
+      const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+      booksHtml = booksHtml.replaceAll(path, url);
+    }
+  }
+  return booksHtml;
+}
 function scrollToSection() {
   const doc = frame.contentDocument;
   if (!doc) return;
@@ -71,7 +89,7 @@ function render() {
   requestedSection = new URLSearchParams(query).get('section') || '';
   if (page === activePage) {scrollToSection(); return;}
   activePage = page;
-  frame.srcdoc = bundle.pages[page].replace('</head>', '<style>' + bundle.css + '</style></head>').replace('</body>', '<script>' + bundle.script + '<' + '/script></body>');
+  frame.srcdoc = pageHtml(page).replace('</head>', '<style>' + bundle.css + '</style></head>').replace('</body>', '<script>' + bundle.script + '<' + '/script></body>');
 }
 frame.addEventListener('load', () => {
   if (frame.contentDocument) document.title = frame.contentDocument.title;
@@ -88,7 +106,7 @@ render();
     standalone = output / 'Sumair-Innovations.html'
     standalone.write_text(shell.replace('__FAVICON__', favicon).replace('__DATA__', safe_json(data)).replace('__LICENSES__', safe_json(license_text)))
     archive = output / 'Sumair-Innovations-Website.zip'
-    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html']
+    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html']
     for directory in ['assets', 'services', 'products', 'templates', 'tools']:
         source_files.extend(p for p in (ROOT / directory).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:
