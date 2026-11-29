@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const pages = ['index.html', 'products.html', ...fs.readdirSync(path.join(root, 'services')).filter(f => f.endsWith('.html')).map(f => `services/${f}`)];
+const pages = ['index.html', 'products.html', 'books.html', ...fs.readdirSync(path.join(root, 'services')).filter(f => f.endsWith('.html')).map(f => `services/${f}`)];
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox']});
@@ -54,6 +54,18 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
     assert.match(url.searchParams.get('text'), /समीर & Team/);
     assert.match(url.searchParams.get('text'), /GST और website/);
     assert.equal(await page.locator('#form-status a').getAttribute('href'), url.href);
+    // The exported copy must navigate without requesting beside-the-file assets.
+    if (fs.existsSync(path.join(root, 'downloads/Nafix-Innovations.html'))) {
+      await page.goto(base + 'downloads/Nafix-Innovations.html');
+      const frame = page.frameLocator('#website');
+      const books = frame.locator('#navigation a[href$="#/books.html"]');
+      await books.waitFor({state: 'attached'});
+      const booksUrl = await books.getAttribute('href');
+      assert.equal(new URL(booksUrl).pathname, new URL(page.url()).pathname);
+      await page.goto(booksUrl);
+      await frame.getByRole('heading', {name: 'The Making of a Teacher'}).waitFor();
+      assert.equal(await frame.locator('a[download][href^="blob:"]').count(), 3);
+    }
     assert.deepEqual(errors, []);
     console.log(`PASS: ${pages.length} pages, ${layouts} responsive layouts, anchors, mobile navigation, product redirects, form validation and WhatsApp message preparation. No message sent.`);
     if (process.env.SCREENSHOT_DIR) {
