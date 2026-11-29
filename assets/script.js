@@ -154,4 +154,5 @@ if (form) {
     status.hidden = false;
     window.open(url, '_blank', 'noopener,noreferrer');
   });
+  form.querySelector('.form-submit').disabled = false;
 }

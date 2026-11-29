@@ -2,7 +2,7 @@
 from pathlib import Path
 from html import escape
 import re
-from content import PAGES, FAQ
+from content import PAGES, FAQ, POLICY_PAGES
 ROOT=Path(__file__).resolve().parents[1]
 def icon(name):return f'<svg class="icon" aria-hidden="true"><use href="#i-{name}"/></svg>'
 def expand(text):return re.sub(r'\{\{icon:([a-z]+)\}\}',lambda m:icon(m[1]),text)
@@ -16,7 +16,7 @@ def header(prefix='',path='index.html'):
   if service['kind']!='service': continue
   summary=escape(' · '.join(service['tags'][:2]))
   items.append(f'''<a href="{prefix}{service['path']}"{current(service['path'])}><span class="nav-service-icon">{icon(service['icon'])}</span><span class="nav-service-copy"><strong>{escape(service.get('cardname',service['name']))}</strong><small>{summary}</small></span></a>''')
- contact_href='index.html#contact' if path in ('products.html','books.html') else '#contact'
+ contact_href='index.html#contact' if path in ('products.html','books.html') or path in POLICY_PAGES else '#contact'
  return f'''<header class="header" id="top"><nav class="nav container" aria-label="Main navigation">{brand(prefix)}
  <button type="button" class="menu-toggle" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
  <div class="nav-links" id="navigation">
@@ -26,11 +26,12 @@ def header(prefix='',path='index.html'):
  <a href="{prefix}products.html"{current('products.html')}>Products</a><a href="{prefix}books.html"{current('books.html')}>Books</a><a href="{prefix}index.html#about">About us</a><a href="{prefix}index.html#contact">Contact</a></div>
  <a class="button button-lime nav-contact" href="{contact_href}">Let’s talk <span>{icon('up')}</span></a></nav></header>'''
 def footer(prefix=''):
+ policy_links = ''.join(f'<a href="{prefix}{path}">{escape(title)}</a>' for path, title in POLICY_PAGES.items())
  cols=[]
  for kind,title in [('service','Services')]:
   links=''.join(f'<a href="{prefix}{p["path"]}">{escape(p["name"])}</a>' for p in PAGES if p['kind']==kind)
   cols.append(f'<div class="footer-column"><h3>{title}</h3>{links}</div>')
- return f'<footer class="footer"><div class="container"><div class="footer-directory"><div class="footer-story">{brand(prefix)}<p>Your numbers. Your presence. Your growth.<br>One local partner, all the possibilities.</p><a class="footer-whatsapp" href="https://wa.me/918460193580" target="_blank" rel="noopener noreferrer">{icon("chat")} Let’s chat on WhatsApp {icon("up")}</a></div>{"".join(cols)}<div class="footer-column"><h3>Get in touch</h3><a href="tel:+918460193580">8460193580</a><a href="mailto:info@nafixinnovations.com">info@nafixinnovations.com</a><p>Kopargaon</p><a href="{prefix}index.html#faq">Frequently asked questions</a></div></div><div class="footer-bottom"><span>© <span id="year">2026</span> Nafix Innovations. All rights reserved.</span><a href="#top">Back to top {icon("up")}</a><span>Local roots. Limitless possibilities.</span></div></div></footer>'
+ return f'<footer class="footer"><div class="container"><div class="footer-directory"><div class="footer-story">{brand(prefix)}<p>Your numbers. Your presence. Your growth.<br>One local partner, all the possibilities.</p><a class="footer-whatsapp" href="https://wa.me/918460193580" target="_blank" rel="noopener noreferrer">{icon("chat")} Let’s chat on WhatsApp {icon("up")}</a></div>{"".join(cols)}<div class="footer-column"><h3>Get in touch</h3><a href="tel:+918460193580">8460193580</a><a href="mailto:info@nafixinnovations.com">info@nafixinnovations.com</a><p>Kopargaon</p><a href="{prefix}index.html#faq">Frequently asked questions</a></div></div><nav class="policy-links" aria-label="Website policies">{policy_links}</nav><div class="footer-bottom"><span>© <span id="year">2026</span> Nafix Innovations. All rights reserved.</span><a href="#top">Back to top {icon("up")}</a><span>Local roots. Limitless possibilities.</span></div></div></footer>'
 def faq(questions):
  return ''.join(f'<details {"open" if i==0 else ""}><summary>{escape(q)}<span class="faq-plus" aria-hidden="true"></span></summary><p>{escape(a)}</p></details>' for i,(q,a) in enumerate(questions))
 def contact(page=None):
@@ -39,7 +40,7 @@ def contact(page=None):
  title='Good business.<br>Great partnership.<br><span class="contact-signoff"><em>Let’s talk.</em>'+icon('star')+'</span>' if page is None else 'Your next step.<br><span class="contact-signoff"><em>Let’s talk.</em>'+icon('star')+'</span>'
  form_title='Let’s arrange your demo.' if page and page['kind']=='product' else 'Tell us a little about you.'
  return f'''<section class="contact-section" id="contact"><div class="container contact-grid"><div class="contact-copy reveal"><p class="eyebrow"><span class="label-line"></span> YOUR NEXT CHAPTER STARTS HERE</p><h2>{title}</h2><p>Got an idea, a question, or a challenge?<br>Tell us what’s on your mind. We usually reply within a day.</p><div class="contact-details"><a href="tel:+918460193580"><span class="contact-icon">{icon('phone')}</span><span><small>GIVE US A CALL</small><strong>8460193580</strong></span>{icon('up')}</a><a href="mailto:info@nafixinnovations.com"><span class="contact-icon">{icon('mail')}</span><span><small>DROP A HELLO</small><strong>info@nafixinnovations.com</strong></span>{icon('up')}</a><div><span class="contact-icon">{icon('pin')}</span><span><small>ROOTED RIGHT HERE</small><strong>Kopargaon</strong></span></div></div></div>
- <form class="contact-form reveal" id="inquiry-form"><div class="form-title"><h3>{form_title}</h3><p>We’ll take it from here.</p></div><div class="form-row"><div class="field"><label for="name">Your name <span>*</span></label><input id="name" name="name" placeholder="Full name" autocomplete="name" maxlength="100" required></div><div class="field"><label for="phone">Phone number <span>*</span></label><input id="phone" name="phone" type="tel" placeholder="Your contact number" autocomplete="tel" pattern="[+0-9\\(\\) .\\-]{{7,22}}" minlength="7" maxlength="22" title="Enter a phone number with 7–15 digits; +, spaces, parentheses and hyphens are accepted." required></div></div><div class="field"><label for="service">What can we help with? <span>*</span></label><select id="service" name="service" required><option value="" disabled {"selected" if not chosen else ""}>Select a service</option>{options}<option>Not sure yet — let’s talk</option></select></div><div class="field"><label for="message">A little about your project</label><textarea id="message" name="message" rows="4" maxlength="2000" placeholder="An idea, a challenge, a goal. We’d love to hear it."></textarea></div><button type="submit" class="button form-submit">Continue on WhatsApp {icon('chat')}</button><p class="form-note">{icon('shield')} Opens WhatsApp with your inquiry. Review it before sending.</p><p class="form-status" id="form-status" role="status" hidden></p><p class="form-email">Prefer email? <a href="mailto:info@nafixinnovations.com">Say hello here ↗</a></p></form></div></section>'''
+ <form class="contact-form reveal" id="inquiry-form"><div class="form-title"><h3>{form_title}</h3><p>We’ll take it from here.</p></div><div class="form-row"><div class="field"><label for="name">Your name <span>*</span></label><input id="name" name="name" placeholder="Full name" autocomplete="name" maxlength="100" required></div><div class="field"><label for="phone">Phone number <span>*</span></label><input id="phone" name="phone" type="tel" placeholder="Your contact number" autocomplete="tel" pattern="[+0-9\\(\\) .\\-]{{7,22}}" minlength="7" maxlength="22" title="Enter a phone number with 7–15 digits; +, spaces, parentheses and hyphens are accepted." required></div></div><div class="field"><label for="service">What can we help with? <span>*</span></label><select id="service" name="service" required><option value="" disabled {"selected" if not chosen else ""}>Select a service</option>{options}<option>Not sure yet — let’s talk</option></select></div><div class="field"><label for="message">A little about your project</label><textarea id="message" name="message" rows="4" maxlength="2000" placeholder="An idea, a challenge, a goal. We’d love to hear it."></textarea></div><button type="submit" class="button form-submit" disabled>Continue on WhatsApp {icon('chat')}</button><p class="form-note">{icon('shield')} <span>Your details go to WhatsApp to prepare a draft. Review it before sending. <a href="{'../' if page else ''}privacy-policy.html">Privacy Policy</a></span></p><p class="form-status" id="form-status" role="status" hidden></p><p class="form-email">Prefer email? <a href="mailto:info@nafixinnovations.com">Say hello here ↗</a></p></form></div></section>'''
 def phone(page):
  tuition=page['key']=='tuition'
  stats='<div><span>Students</span><strong>58</strong></div><div><span>Active batches</span><strong>07</strong></div>' if tuition else '<div><span>Students</span><strong>42</strong></div><div><span>Attendance</span><strong>96<small>%</small></strong></div>'
@@ -111,6 +112,10 @@ def build():
  (ROOT/'products.html').write_text(document(products,'Products: Coming Soon | Nafix Innovations','A first look at the practical tools Nafix Innovations is exploring for everyday business tasks.',classes='products-page',path='products.html'), encoding='utf-8')
  books=(ROOT/'templates/books.html').read_text(encoding='utf-8')
  (ROOT/'books.html').write_text(document(books,'Books | Nafix Innovations','Read The Making of a Teacher, a guide to eleven teaching skills, in English, Hindi or Urdu.',classes='books-page',path='books.html'),encoding='utf-8')
+ for filename, title in POLICY_PAGES.items():
+  content=(ROOT/'templates'/filename).read_text(encoding='utf-8')
+  body=f'<article class="container policy-copy"><h1>{escape(title)}</h1><p class="policy-date">Updated <time datetime="2026-11-29">29 November 2026</time></p>{content}</article>'
+  (ROOT/filename).write_text(document(body, title+' | Nafix Innovations', title+' for the Nafix Innovations website.', classes='policy-page', path=filename), encoding='utf-8')
  for p in PAGES:
   path=ROOT/p['path'];path.parent.mkdir(exist_ok=True)
   if p['kind']=='product':

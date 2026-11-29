@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import zipfile
+from content import POLICY_PAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,7 @@ def export(output):
         data = base64.b64encode(font.read_bytes()).decode()
         css = css.replace('fonts/' + font.name, 'data:font/woff2;base64,' + data)
     script = (ROOT / 'assets/script.js').read_text(encoding='utf-8')
-    files = [ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *sorted((ROOT / 'services').glob('*.html'))]
+    files = [ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *(ROOT / name for name in POLICY_PAGES), *sorted((ROOT / 'services').glob('*.html'))]
     pages = {}
     favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/nafix-tab.svg').read_bytes()).decode()
     logo = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'assets/nafix-wordmark.webp').read_bytes()).decode()
@@ -116,7 +117,7 @@ render();
     standalone = output / 'Nafix-Innovations.html'
     standalone.write_text(shell.replace('__FAVICON__', favicon).replace('__DATA__', safe_json(data)).replace('__LICENSES__', safe_json(license_text)), encoding='utf-8')
     archive = output / 'Nafix-Innovations-Website.zip'
-    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html']
+    source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *(ROOT / name for name in POLICY_PAGES)]
     for directory in ['assets', 'services', 'products', 'templates', 'tools']:
         source_files.extend(p for p in (ROOT / directory).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:

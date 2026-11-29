@@ -183,3 +183,12 @@
 .book-cover{display:block;width:min(100%,240px);height:auto;margin:0 auto 24px;box-shadow:0 6px 16px #44253325}
 .book-edition h2{width:fit-content;font-size:1.65rem;line-height:1.5;margin:0}
 .book-edition .page-actions{margin-top:18px}
+
+.policy-links{display:flex;gap:8px 24px;flex-wrap:wrap;padding-block:16px;font-size:14px}
+.policy-links a:hover,.policy-links a:focus-visible{text-decoration:underline}
+.policy-copy{max-width:74ch;padding-block:clamp(32px,6vw,80px);overflow-wrap:anywhere}
+.policy-copy h1{font-size:clamp(2rem,5vw,3.75rem);line-height:1.12}
+.policy-copy h2{font-size:clamp(1.3rem,3vw,1.7rem);letter-spacing:-.025em;margin-top:1.6em}
+.policy-copy p{margin-top:.75em}
+.policy-copy .policy-date{font-size:.875rem;color:var(--muted);margin-bottom:1.5em}
+.policy-copy a,.form-note a{text-decoration:underline;text-underline-offset:.15em}

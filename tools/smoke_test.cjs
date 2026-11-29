@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const pages = ['index.html', 'products.html', 'books.html', ...fs.readdirSync(path.join(root, 'services')).filter(f => f.endsWith('.html')).map(f => `services/${f}`)];
+const pages = ['index.html', 'products.html', 'books.html', 'privacy-policy.html', 'terms-and-conditions.html', 'disclaimer.html', ...fs.readdirSync(path.join(root, 'services')).filter(f => f.endsWith('.html')).map(f => `services/${f}`)];
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox']});
