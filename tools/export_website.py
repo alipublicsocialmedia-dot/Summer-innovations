@@ -23,16 +23,18 @@ def export(output):
     script = (ROOT / 'assets/script.js').read_text(encoding='utf-8')
     files = [ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *(ROOT / name for name in POLICY_PAGES), *sorted((ROOT / 'services').glob('*.html'))]
     pages = {}
-    favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/nafix-tab.svg').read_bytes()).decode()
-    logo = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'assets/nafix-wordmark.webp').read_bytes()).decode()
+    favicon = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'assets/alifon-tab.svg').read_bytes()).decode()
+    logo = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'assets/alifon-wordmark.webp').read_bytes()).decode()
     for file in files:
         html = re.sub(r'<link rel="stylesheet"[^>]+>', '', file.read_text(encoding='utf-8'))
         html = re.sub(r'<script src="(?:\.\./)?assets/script\.js"></script>', '', html)
         html = re.sub(r'<link rel="icon"[^>]+>', '<link rel="icon" href="' + favicon + '">', html)
-        html = re.sub(r'src="(?:\.\./)?assets/nafix-wordmark\.webp"', 'src="__BRAND_LOGO__"', html)
-        if file.name == 'books.html':
-            for cover in (ROOT / 'assets/books').glob('*.webp'):
-                html = html.replace(cover.relative_to(ROOT).as_posix(), 'data:image/webp;base64,' + base64.b64encode(cover.read_bytes()).decode())
+        html = re.sub(r'src="(?:\.\./)?assets/alifon-wordmark\.webp"', 'src="__BRAND_LOGO__"', html)
+        images_dir = {'index.html': 'assets/services', 'books.html': 'assets/books'}.get(file.name)
+        if images_dir:
+            for image in (ROOT / images_dir).glob('*.webp'):
+                encoded = base64.b64encode(image.read_bytes()).decode()
+                html = html.replace(image.relative_to(ROOT).as_posix(), 'data:image/webp;base64,' + encoded)
         pages[file.relative_to(ROOT).as_posix()] = html
     bridge = '''
 const portablePages = new Set(PAGE_NAMES);
@@ -40,7 +42,7 @@ const shellUrl = new URL(document.body.dataset.shellUrl);
 for (const anchor of document.querySelectorAll('a[href]')) {
   const raw = anchor.getAttribute('href');
   if (anchor.hasAttribute('download') || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i.test(raw)) continue;
-  const url = new URL(raw, 'https://nafix.local/' + document.body.dataset.pagePath);
+  const url = new URL(raw, 'https://alifon.local/' + document.body.dataset.pagePath);
   const page = url.pathname.slice(1);
   if (!portablePages.has(page)) continue;
   const section = decodeURIComponent(url.hash.slice(1));
@@ -50,7 +52,7 @@ for (const anchor of document.querySelectorAll('a[href]')) {
   anchor.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    parent.postMessage({type:'nafix-navigate', page, section}, '*');
+    parent.postMessage({type:'alifon-navigate', page, section}, '*');
   });
 }
 '''.replace('PAGE_NAMES', safe_json(list(pages)))
@@ -59,10 +61,10 @@ for (const anchor of document.querySelectorAll('a[href]')) {
                      for pdf in sorted((ROOT / 'assets/books').glob('*.pdf'))}
     license_text = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'assets/fonts').glob('*LICENSE.txt')}
     shell = '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Nafix Innovations</title><link rel="icon" type="image/svg+xml" href="__FAVICON__">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b1e4b"><title>Alifon Innovations</title><link rel="icon" type="image/svg+xml" href="__FAVICON__">
 <style>html,body{margin:0;height:100%;background:#4b1e4b}iframe{display:block;width:100%;height:100%;border:0}noscript{color:#d4af7f;font:18px sans-serif;padding:2rem;display:block}</style></head><body>
 <noscript>Enable JavaScript to view this portable website, or open index.html from the source ZIP.</noscript>
-<iframe id="website" title="Nafix Innovations complete website"></iframe>
+<iframe id="website" title="Alifon Innovations complete website"></iframe>
 <script id="website-data" type="application/json">__DATA__</script>
 <script id="font-licenses" type="application/json">__LICENSES__</script>
 <script>
@@ -107,22 +109,22 @@ frame.addEventListener('load', () => {
   scrollToSection();
 });
 window.addEventListener('message', event => {
-  if (event.source !== frame.contentWindow || event.data?.type !== 'nafix-navigate' || !Object.hasOwn(bundle.pages, event.data.page)) return;
+  if (event.source !== frame.contentWindow || event.data?.type !== 'alifon-navigate' || !Object.hasOwn(bundle.pages, event.data.page)) return;
   const hash = '#/' + event.data.page + (event.data.section ? '?section=' + encodeURIComponent(event.data.section) : '');
   if (location.hash === hash) scrollToSection(); else location.hash = hash;
 });
 window.addEventListener('hashchange', render);
 render();
 </script></body></html>'''
-    standalone = output / 'Nafix-Innovations.html'
+    standalone = output / 'Alifon-Innovations.html'
     standalone.write_text(shell.replace('__FAVICON__', favicon).replace('__DATA__', safe_json(data)).replace('__LICENSES__', safe_json(license_text)), encoding='utf-8')
-    archive = output / 'Nafix-Innovations-Website.zip'
+    archive = output / 'Alifon-Innovations-Website.zip'
     source_files = [ROOT / 'README.md', ROOT / '.gitignore', ROOT / 'index.html', ROOT / 'products.html', ROOT / 'books.html', *(ROOT / name for name in POLICY_PAGES)]
     for directory in ['assets', 'services', 'products', 'templates', 'tools']:
         source_files.extend(p for p in (ROOT / directory).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:
         for file in sorted(source_files):
-            zip_file.write(file, 'Nafix-Innovations/' + file.relative_to(ROOT).as_posix())
+            zip_file.write(file, 'Alifon-Innovations/' + file.relative_to(ROOT).as_posix())
     print(f'Exported {standalone} ({standalone.stat().st_size:,} bytes)')
     print(f'Exported {archive} ({archive.stat().st_size:,} bytes)')
 

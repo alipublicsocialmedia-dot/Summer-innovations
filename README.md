@@ -1,12 +1,12 @@
-# Nafix Innovations
+# Alifon Innovations
 
-A responsive five-page website for Nafix Innovations, Kopargaon. The design uses deep plum (#4B1E4B), champagne gold (#D4AF7F), warm white (#FAF9F6), bundled typefaces, an illustrated globe.
+A responsive five-page website for Alifon Innovations, Kopargaon. The design uses deep plum (#4B1E4B), champagne gold (#D4AF7F), warm white (#FAF9F6), bundled typefaces, an illustrated globe.
 
 ## Pages
 
 - `index.html` — services, about, process, FAQ and contact
-- `services/tax-accounting.html`
 - `services/web-app-development.html`
+- `services/tax-accounting.html`
 - `services/social-media-management.html`
 - `services/digital-marketing.html`
 The old Maktab Manager and Tuition Manager URLs redirect to the homepage.
@@ -29,7 +29,7 @@ The contact form validates input and prepares an encoded WhatsApp message for **
 
 ## Downloadable copy
 
-`downloads/Nafix-Innovations.html` is a standalone copy containing all five pages, fonts and graphics. Open it in a modern browser with JavaScript enabled. Its navigation uses an embedded frame and hash routes. The source website also has ordinary, directly addressable HTML pages.
+`downloads/Alifon-Innovations.html` is a standalone copy containing all five pages, fonts and graphics. Open it in a modern browser with JavaScript enabled. Its navigation uses an embedded frame and hash routes. The source website also has ordinary, directly addressable HTML pages.
 
 Regenerate the standalone copy and source ZIP with:
 

@@ -144,7 +144,7 @@ if (form) {
     event.preventDefault(); validateName(); validatePhone();
     if (!form.reportValidity()) return;
     const data = new FormData(form);
-    const inquiry = `Hello Nafix Innovations!\n\nName: ${String(data.get('name')).trim()}\nPhone: ${String(data.get('phone')).trim()}\nInterested in: ${data.get('service')}\n\n${String(data.get('message')).trim() || 'I would like to discuss my requirements.'}`;
+    const inquiry = `Hello Alifon Innovations!\n\nName: ${String(data.get('name')).trim()}\nPhone: ${String(data.get('phone')).trim()}\nInterested in: ${data.get('service')}\n\n${String(data.get('message')).trim() || 'I would like to discuss my requirements.'}`;
     const url = `https://wa.me/918460193580?text=${encodeURIComponent(inquiry)}`;
     const status = document.querySelector('#form-status');
     status.replaceChildren(document.createTextNode('Your inquiry is ready. If WhatsApp didn’t open, '));
