@@ -30,6 +30,7 @@ def export(output):
         html = re.sub(r'<script src="(?:\.\./)?assets/script\.js"></script>', '', html)
         html = re.sub(r'<link rel="icon"[^>]+>', '<link rel="icon" href="' + favicon + '">', html)
         html = re.sub(r'src="(?:\.\./)?assets/alifon-wordmark\.webp"', 'src="__BRAND_LOGO__"', html)
+        html = html.replace('href="assets/alifon-wordmark.webp"', 'href="__BRAND_LOGO__"')
         images_dir = {'index.html': 'assets/services', 'books.html': 'assets/books'}.get(file.name)
         if images_dir:
             for image in (ROOT / images_dir).glob('*.webp'):
