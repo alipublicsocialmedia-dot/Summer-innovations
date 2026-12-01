@@ -55,8 +55,8 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
     assert.match(url.searchParams.get('text'), /GST और website/);
     assert.equal(await page.locator('#form-status a').getAttribute('href'), url.href);
     // The exported copy must navigate without requesting beside-the-file assets.
-    if (fs.existsSync(path.join(root, 'downloads/Alifon-Innovations.html'))) {
-      await page.goto(base + 'downloads/Alifon-Innovations.html');
+    if (fs.existsSync(path.join(root, 'downloads/Alifex-Innovations.html'))) {
+      await page.goto(base + 'downloads/Alifex-Innovations.html');
       const frame = page.frameLocator('#website');
       const books = frame.locator('#navigation a[href$="#/books.html"]');
       await books.waitFor({state: 'attached'});
